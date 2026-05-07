@@ -1,12 +1,12 @@
 ---
 - name: Create runner in gitlab and obtain authentication token
   community.general.gitlab_runner:
-    api_url: "{{ gitlab_runner_gitlab_url }}"
-    api_token: "{{ gitlab_runner_api_token }}"
+    api_url: "https://gitlab.{{ base_domain }}"
+    api_token: "{{ vault_gitlab_runner_api_token }}"
     description: "{{ gitlab_runner_name }}"
     state: present
     active: true
-    run_untagged: "{{ gitlab_runner_run_untagged }}"
+    run_untagged: false
     tag_list: "{{ gitlab_runner_tags }}"
     locked: false
   delegate_to: localhost
@@ -14,29 +14,25 @@
   register: gitlab_runner_result
   no_log: true
 
-- name: Check registered runners on this host
-  ansible.builtin.command: gitlab-runner list
-  register: runner_list
-  changed_when: false
-
-- name: Register runner daemon on this host
-  ansible.builtin.command:
-    cmd: >
-      gitlab-runner register
-      --non-interactive
-      --url "{{ gitlab_runner_gitlab_url }}"
-      --token "{{ gitlab_runner_result.runner.token }}"
-      --name "{{ gitlab_runner_name }}"
-      --executor "{{ gitlab_runner_executor }}"
-      --docker-image "{{ gitlab_runner_docker_image }}"
-  when: gitlab_runner_name not in runner_list.stdout
-  changed_when: gitlab_runner_name not in runner_list.stdout
-  no_log: true
-  notify: Restart gitlab-runner
-
-- name: Set concurrent jobs in config.toml
-  ansible.builtin.lineinfile:
+- name: Check if config.toml already exists
+  ansible.builtin.stat:
     path: "{{ gitlab_runner_config }}"
-    regexp: '^concurrent\s*='
-    line: "concurrent = {{ gitlab_runner_concurrent }}"
+  register: config_stat
+
+- name: Fail with clear message if runner already registered
+  ansible.builtin.fail:
+    msg: "Runner already registered"
+  when:
+    - gitlab_runner_result.runner.token is not defined
+    - config_stat.stat.exists
+
+- name: Deploy config.toml
+  ansible.builtin.template:
+    src: config.toml.jinja2
+    dest: "{{ gitlab_runner_config }}"
+    owner: root
+    group: root
+    mode: "0600"
+  vars:
+    runner_token: "{{ gitlab_runner_result.runner.token }}"
   notify: Restart gitlab-runner

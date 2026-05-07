@@ -1,8 +1,8 @@
 ---
 - name: Install rclone
-  ansible.builtin.apt:
-    name: rclone
-    state: present
+  ansible.builtin.shell:
+    cmd: curl https://rclone.org/install.sh | bash
+    creates: /usr/bin/rclone
 
 - name: Create rclone config directory
   ansible.builtin.file:
