@@ -23,7 +23,7 @@ all:
     gitlab_servers:
       hosts:
         gitlab:
-          ansible_host: 192.168.10.6
+          ansible_host: 192.168.10.69
           ansible_user: root
 
     vault_servers:

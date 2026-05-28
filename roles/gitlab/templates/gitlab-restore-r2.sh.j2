@@ -13,6 +13,7 @@ echo "Restoring: ${LATEST}"
 rclone copy r2:{{ r2_bucket }}/{{ r2_backup_path }}/${LATEST} /var/opt/gitlab/backups/
 rclone copy r2:{{ r2_bucket }}/{{ r2_backup_path }}/config/ /etc/gitlab/
 
+chown git:git /var/opt/gitlab/backups/${LATEST}
 chmod 600 /var/opt/gitlab/backups/${LATEST}
 
 gitlab-ctl stop puma
