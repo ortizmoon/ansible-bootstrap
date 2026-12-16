@@ -1,9 +1,16 @@
 ---
-gitlab_version: "17.11.1-ce.0"
+gitlab_version: "19.6.4-ce.0"
 gitlab_edition: gitlab-ce
 gitlab_domain: "gitlab.{{ base_domain }}"
 gitlab_port: 8181
 gitlab_data_device: /dev/sdb
+
+gitlab_registry_domain: "registry.{{ base_domain }}"
+gitlab_registry_port: 5050
+
+gitlab_oidc_issuer: "https://sso.{{ base_domain }}/application/o/gitlab/"
+gitlab_oidc_client_id: "Hn51Sy8O45whyavLLNtIWvxw0cjfZ3NvZTAUOTbE"
+gitlab_oidc_client_secret: "{{ vault_gitlab_oidc_client_secret }}"
 
 r2_access_key: "{{ vault_r2_access_key }}"
 r2_secret_key: "{{ vault_r2_secret_key }}"

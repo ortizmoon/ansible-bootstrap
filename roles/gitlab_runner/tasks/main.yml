@@ -5,5 +5,11 @@
 - name: Install gitlab-runner
   ansible.builtin.include_tasks: install.yml
 
+- name: Check if runner is already registered
+  ansible.builtin.stat:
+    path: "{{ gitlab_runner_config }}"
+  register: gitlab_runner_config_stat
+
 - name: Register gitlab-runner
   ansible.builtin.include_tasks: register.yml
+  when: not gitlab_runner_config_stat.stat.exists
