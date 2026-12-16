@@ -1,7 +1,9 @@
 ---
 - name: Install gitlab-runner
   ansible.builtin.apt:
-    name: "gitlab-runner={{ gitlab_runner_version }}"
+    name:
+      - "gitlab-runner={{ gitlab_runner_version }}"
+      - "gitlab-runner-helper-images={{ gitlab_runner_version }}"
     state: present
     update_cache: true
 
