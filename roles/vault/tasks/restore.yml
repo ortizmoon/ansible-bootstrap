@@ -1,0 +1,41 @@
+---
+- name: Install rclone
+  ansible.builtin.shell:
+    cmd: curl https://rclone.org/install.sh | bash
+    creates: /usr/bin/rclone
+
+- name: Create rclone config directory
+  ansible.builtin.file:
+    path: /root/.config/rclone
+    state: directory
+    mode: "0700"
+
+- name: Deploy rclone config
+  ansible.builtin.template:
+    src: rclone.conf.j2
+    dest: /root/.config/rclone/rclone.conf
+    mode: "0600"
+  no_log: true
+
+- name: Disable old backup timer
+  ansible.builtin.systemd:
+    name: vault-backup.timer
+    state: stopped
+    enabled: false
+  failed_when: false
+
+- name: Remove old backup units and script
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/systemd/system/vault-backup.timer
+    - /etc/systemd/system/vault-backup.service
+    - /usr/local/bin/vault-backup-r2.sh
+  notify: Reload systemd
+
+- name: Deploy restore script
+  ansible.builtin.template:
+    src: vault-restore-r2.sh.j2
+    dest: "{{ vault_restore_script_path }}"
+    mode: "0700"

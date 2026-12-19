@@ -8,5 +8,5 @@
 - name: Start vault
   ansible.builtin.include_tasks: service.yml
 
-- name: Setup backup
-  ansible.builtin.include_tasks: backup.yml
+- name: Setup restore
+  ansible.builtin.include_tasks: restore.yml

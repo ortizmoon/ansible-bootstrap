@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+SNAPSHOT=${1:-$(rclone lsf r2:{{ r2_bucket }}/{{ r2_backup_path }}/ --include "*.snap" | sort | tail -1)}
+
+if [ -z "${SNAPSHOT}" ]; then
+  echo "No snapshots found in R2"
+  exit 1
+fi
+
+if [ -z "${VAULT_TOKEN:-}" ]; then
+  echo "VAULT_TOKEN is required"
+  exit 1
+fi
+
+echo "Restoring: ${SNAPSHOT}"
+
+rclone copyto r2:{{ r2_bucket }}/{{ r2_backup_path }}/${SNAPSHOT} /tmp/${SNAPSHOT}
+
+VAULT_ADDR=http://127.0.0.1:{{ vault_port }} vault operator raft snapshot restore -force /tmp/${SNAPSHOT}
+
+rm -f /tmp/${SNAPSHOT}
