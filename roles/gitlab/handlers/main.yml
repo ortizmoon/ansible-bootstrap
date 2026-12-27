@@ -6,7 +6,3 @@
 - name: Reload systemd
   ansible.builtin.systemd:
     daemon_reload: true
-
-- name: Apply sysctl
-  ansible.builtin.command: sysctl -p /etc/sysctl.d/90-gitlab-swap.conf
-  changed_when: true

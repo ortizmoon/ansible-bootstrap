@@ -6,9 +6,6 @@ gitlab_backup_schedule: "*-*-* 03:00:00"
 gitlab_backup_keep_days: 7
 
 gitlab_puma_workers: 2
-gitlab_swap_file: /swapfile
-gitlab_swap_size_mb: 2048
-gitlab_swappiness: 10
 
 gitlab_smtp_enable: false
 gitlab_smtp_address: ""

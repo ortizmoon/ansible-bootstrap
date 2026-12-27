@@ -3,9 +3,6 @@
   ansible.builtin.include_tasks: mount_data.yml
   when: gitlab_data_device is defined
 
-- name: Configure swap
-  ansible.builtin.include_tasks: swap.yml
-
 - name: Add gitlab apt repository
   ansible.builtin.include_tasks: add_repo.yml
 
