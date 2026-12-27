@@ -8,7 +8,7 @@ services:
       - CF_DNS_API_TOKEN={{ cf_dns_api_token }}
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
-      - ./dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - ./conf.d:/etc/traefik/conf.d:ro
       - ./acme.json:/acme.json
     network_mode: host
 

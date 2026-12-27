@@ -1,3 +1,5 @@
 ---
 traefik_dir: /opt/traefik
-traefik_image: traefik:v3
+traefik_image: traefik:v3.7.1
+traefik_log_level: INFO
+traefik_metrics_port: 8082

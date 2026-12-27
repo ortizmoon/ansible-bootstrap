@@ -1,3 +1,4 @@
+---
 api:
   dashboard: true
   insecure: false
@@ -21,9 +22,12 @@ entryPoints:
             sans:
               - "*.{{ base_domain }}"
 
+  metrics:
+    address: ":{{ traefik_metrics_port }}"
+
 providers:
   file:
-    filename: /etc/traefik/dynamic.yml
+    directory: /etc/traefik/conf.d
     watch: true
 
 certificatesResolvers:
@@ -33,3 +37,19 @@ certificatesResolvers:
       storage: /acme.json
       dnsChallenge:
         provider: cloudflare
+        delayBeforeCheck: 30s
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    addRoutersLabels: true
+
+log:
+  level: {{ traefik_log_level }}
+  format: json
+
+accessLog:
+  format: json

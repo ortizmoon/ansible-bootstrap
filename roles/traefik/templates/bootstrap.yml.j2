@@ -1,0 +1,40 @@
+---
+http:
+
+  routers:
+
+    gitlab:
+      rule: "Host(`gitlab.{{ base_domain }}`)"
+      entryPoints:
+        - websecure
+      service: gitlab
+
+    registry:
+      rule: "Host(`registry.{{ base_domain }}`)"
+      entryPoints:
+        - websecure
+      service: registry
+
+    vault:
+      rule: "Host(`vault.{{ base_domain }}`)"
+      entryPoints:
+        - websecure
+      service: vault
+
+
+  services:
+
+    gitlab:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.6:8181"
+
+    registry:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.6:5050"
+
+    vault:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.10.200:8200"

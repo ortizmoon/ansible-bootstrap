@@ -1,15 +1,20 @@
 ---
-- name: Create traefik directory
+- name: Create traefik directories
   ansible.builtin.file:
-    path: "{{ traefik_dir }}"
+    path: "{{ item }}"
     state: directory
     mode: "0755"
+  loop:
+    - "{{ traefik_dir }}"
+    - "{{ traefik_dir }}/conf.d"
 
 - name: Create acme.json if not exists
   ansible.builtin.file:
     path: "{{ traefik_dir }}/acme.json"
     state: touch
     mode: "0600"
+    modification_time: preserve
+    access_time: preserve
 
 - name: Deploy docker-compose.yml
   ansible.builtin.template:
@@ -23,13 +28,13 @@
     src: traefik.yml.j2
     dest: "{{ traefik_dir }}/traefik.yml"
     mode: "0644"
-
-- name: Deploy dynamic.yml
-  ansible.builtin.template:
-    src: dynamic.yml.j2
-    dest: "{{ traefik_dir }}/dynamic.yml"
-    mode: "0644"
   notify: Restart traefik
+
+- name: Deploy bootstrap routes
+  ansible.builtin.template:
+    src: bootstrap.yml.j2
+    dest: "{{ traefik_dir }}/conf.d/bootstrap.yml"
+    mode: "0644"
 
 - name: Start traefik
   community.docker.docker_compose_v2:
