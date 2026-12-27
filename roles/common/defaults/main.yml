@@ -11,3 +11,4 @@ linux_packages:
   - parted
   - unzip
   - libcap2-bin
+  - rsync
