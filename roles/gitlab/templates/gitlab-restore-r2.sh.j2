@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-LATEST=$(rclone ls r2:{{ r2_bucket }}/{{ r2_backup_path }}/ --include "*.tar" | sort | tail -1 | awk '{print $2}')
+LATEST=$(rclone lsf r2:{{ r2_bucket }}/{{ r2_backup_path }}/ --files-only --include "/*_gitlab_backup.tar" | sort -n | tail -1)
 
 if [ -z "${LATEST}" ]; then
   echo "No backups found in R2"
