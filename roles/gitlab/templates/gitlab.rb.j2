@@ -11,6 +11,8 @@ nginx['proxy_set_headers'] = {
   "X-Forwarded-Ssl" => "on"
 }
 
+puma['worker_processes'] = {{ gitlab_puma_workers }}
+
 registry_external_url 'https://{{ gitlab_registry_domain }}'
 gitlab_rails['registry_enabled'] = true
 registry_nginx['enable'] = true
