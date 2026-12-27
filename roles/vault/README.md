@@ -1,6 +1,6 @@
 # Vault
 
-Устанавливает и настраивает HashiCorp Vault с бэкапом снапшотов в Cloudflare R2.
+Устанавливает и настраивает HashiCorp Vault, ставит скрипт восстановления снапшотов из Cloudflare R2.
 
 ## Порядок действий:
 
@@ -19,21 +19,30 @@ vault operator init
 vault operator unseal (3 раза)
 ```
 
-### 4. Создать токен для бэкапа скриптом (предварительно скопировать на сервер)
+### 4. Выпустить токен для репозитория platform/vault
+
+На сервере должен лежать `~/.vault-token` после `vault login`. Скрипт запускается с ноута:
 
 ```bash
-./create_backup_token.sh
+./bootstr_auth.sh
 ```
 
-### 5. Положить креды в vault.yml и перепрогнать роль
+Токен положить в переменную `VAULT_TOKEN` проекта `platform/vault` в GitLab.
 
-Бэкап будет запускаться ежедневно в 04:00
+### 5. Запустить пайплайн platform/vault
+
+Политики, роли и монты накатываются оттуда. Бэкап там же, по расписанию.
 
 
 ## Восстановить из снапшота
 
 ```bash
-rclone copy r2:bootstrap-backups/vault/vault-snapshot-YYYYMMDDHHMMSS.snap /tmp/
+export VAULT_TOKEN=...
+/usr/local/bin/vault-restore-r2.sh
+```
 
-vault operator raft snapshot restore /tmp/vault-snapshot-YYYYMMDDHHMMSS.snap
+Без аргумента берётся последний снапшот из R2, конкретный передаётся именем:
+
+```bash
+/usr/local/bin/vault-restore-r2.sh vault-snapshot-YYYYMMDDHHMMSS.snap
 ```
